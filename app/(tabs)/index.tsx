@@ -1,98 +1,265 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
+import React, { useState } from "react";
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
+} from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function PatientLoginScreen() {
+  const [phone, setPhone] = useState("");
+  const [verificationCode, setVerificationCode] = useState("");
+  const router = useRouter();
 
-export default function HomeScreen() {
+  // ✅ Login button handler
+  const handleLogin = () => {
+    if (!/^\d{10,}$/.test(phone)) {
+      Alert.alert("Invalid Phone Number", "Please enter a valid phone number.");
+      return;
+    }
+    if (!/^\d{6}$/.test(verificationCode)) {
+      Alert.alert("Invalid Code", "Please enter a valid 6-digit verification code.");
+      return;
+    }
+
+    // Navigate to explore after login
+    router.push("/explore");
+  };
+
+  // ✅ Go to Create Account screen
+  const handleCreateAccount = () => {
+    router.push("/createaccount");
+  };
+
+  // Forgot password handler (for now just alert)
+  const handleForgotPassword = () => {
+    Alert.alert("Navigation", "Go to Forgot Password screen");
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <KeyboardAvoidingView 
+      style={styles.fullScreen} 
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+    >
+      <ScrollView 
+        contentContainerStyle={styles.container} 
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header Section */}
+        <LinearGradient
+          colors={['#4CAF50', '#2196F3']} 
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.headerBox}
+        >
+          <Text style={styles.headerTitle}>QuickCare</Text>
+          <Text style={styles.headerSubtitle}>Book Your Health Service</Text>
+        </LinearGradient>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        {/* Login Form Section */}
+        <View style={styles.formContainer}>
+          <Text style={styles.loginTitle}>Patient Login</Text>
+          <Text style={styles.instructionText}>
+            Enter your phone number and verification code to access health services
+          </Text>
+
+          {/* Phone Number Input */}
+          <Text style={styles.label}>Phone Number</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="09361232413"
+            placeholderTextColor="#A9A9A9"
+            keyboardType="phone-pad"
+            value={phone}
+            onChangeText={setPhone}
+            maxLength={11}
+          />
+
+          {/* Verification Code Input */}
+          <Text style={styles.label}>Verification Code</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter 6-digit code"
+            placeholderTextColor="#A9A9A9"
+            keyboardType="number-pad"
+            value={verificationCode}
+            onChangeText={setVerificationCode}
+            maxLength={6}
+            secureTextEntry={false}
+          />
+
+          {/* Login Button */}
+          <TouchableOpacity onPress={handleLogin} activeOpacity={0.8} style={styles.loginButtonWrapper}>
+            <LinearGradient
+              colors={['#4CAF50', '#2196F3']} 
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.loginButton}
+            >
+              <Text style={styles.loginButtonText}>Login</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+          
+          {/* Create Account Section */}
+          <View style={styles.accountPrompt}>
+            <Text style={styles.promptText}>Don't have an account yet?</Text>
+            <TouchableOpacity onPress={handleCreateAccount} activeOpacity={0.8} style={styles.createAccountButton}>
+              <Text style={styles.createAccountButtonText}>Create Account</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Forgot Password Link */}
+          <TouchableOpacity onPress={handleForgotPassword} style={styles.forgotPasswordLink}>
+            <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
+// --- Styles ---
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  fullScreen: { 
+    flex: 1, 
+    backgroundColor: '#F7F9FC', 
   },
-  stepContainer: {
-    gap: 8,
+  container: { 
+    flexGrow: 1, 
+    justifyContent: "center", 
+    alignItems: "center",     
+    padding: 20, 
+  },
+  
+  headerBox: {
+    width: '90%', 
+    borderRadius: 15,
+    paddingVertical: 20,
+    paddingHorizontal: 30,
+    alignItems: 'center',
+    marginBottom: 40,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  headerTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 5,
+  },
+  headerSubtitle: {
+    fontSize: 16,
+    color: '#fff',
+  },
+
+  formContainer: {
+    width: '90%', 
+    maxWidth: 400, 
+    alignItems: 'center',
+  },
+  loginTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#333',
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  instructionText: {
+    fontSize: 14,
+    color: '#666',
+    textAlign: 'center',
+    marginBottom: 30,
+  },
+  label: {
+    alignSelf: 'flex-start',
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 5,
+  },
+  input: {
+    width: '100%', 
+    height: 50,
+    backgroundColor: '#fff', 
+    borderRadius: 8,
+    paddingHorizontal: 15,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: '#eee',
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 1,
+    elevation: 2,
+  },
+  loginButtonWrapper: {
+    width: '100%', 
+    marginVertical: 10,
+  },
+  loginButton: {
+    width: '100%', 
+    height: 50,
+    borderRadius: 10, 
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+    elevation: 8,
+  },
+  loginButtonText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  accountPrompt: {
+    marginTop: 20,
+    alignItems: 'center',
+    width: '100%',
+  },
+  promptText: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 10,
+  },
+  createAccountButton: {
+    width: '100%',
+    height: 50,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#fff', 
+    borderWidth: 1,
+    borderColor: '#ddd', 
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 1,
+    elevation: 2,
+  },
+  createAccountButtonText: {
+    color: '#333', 
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  forgotPasswordLink: {
+    marginTop: 20,
+    padding: 10,
+  },
+  forgotPasswordText: {
+    fontSize: 16,
+    color: '#666',
   },
 });

@@ -1,112 +1,168 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import React from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+const StatusTag = ({ status }: { status: string }) => {
+  let color = '#ccc';
+  if (status === 'Pending') color = '#FFD700';
+  if (status === 'Completed') color = '#4CAF50';
+  if (status === 'Cancelled') color = '#FF6347';
 
-export default function TabTwoScreen() {
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <View style={[statusStyles.tagContainer, { backgroundColor: color }]}>
+      <Text style={statusStyles.tagText}>{status}</Text>
+    </View>
+  );
+};
+
+const statusStyles = StyleSheet.create({
+  tagContainer: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 15,
+    alignSelf: 'flex-start',
+  },
+  tagText: { color: '#fff', fontWeight: 'bold', fontSize: 12 },
+});
+
+const BookingCard = ({ title, code, date, details, status }: any) => {
+  return (
+    <View style={cardStyles.card}>
+      <View style={cardStyles.headerRow}>
+        <Text style={cardStyles.title}>{title}</Text>
+        <StatusTag status={status} />
+      </View>
+      <Text style={cardStyles.detailText}>Code: {code}</Text>
+      {details && <Text style={cardStyles.detailText}>{details}</Text>}
+      <Text style={cardStyles.detailText}>Date: {date}</Text>
+    </View>
+  );
+};
+
+const cardStyles = StyleSheet.create({
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    padding: 15,
+    marginVertical: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 3,
+    width: '100%',
+  },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 },
+  title: { fontSize: 16, fontWeight: 'bold', color: '#333', maxWidth: '70%' },
+  detailText: { fontSize: 13, color: '#666', lineHeight: 18 },
+});
+
+export default function DashboardScreen() {
+  const router = useRouter();
+
+  const handleBookNewService = () => {
+    router.push("/(tabs)/book"); 
+  };
+
+  const handleViewAllHistory = () => {
+    router.push("/"); 
+  };
+
+  const activeBookings = [
+    { title: 'General Check-up', code: 'HC2024001', date: '2024-01-15 at 10:30 AM', details: null, status: 'Pending' },
+  ];
+
+  const recentHistory = [
+    { title: 'Medicine Request', code: 'MR2025024', date: 'High Blood Pressure Medicine', details: 'High Blood Pressure Medicine', status: 'Completed' },
+    { title: 'Anti-Rabies Injection', code: 'AR2021015', date: '2021-09-15 at 3:30 PM', details: null, status: 'Cancelled' },
+  ];
+
+  return (
+    <View style={styles.fullScreen}>
+      <ScrollView contentContainerStyle={styles.scrollContainer}>
+        <View style={styles.centeredContainer}>
+          {/* Gradient Header */}
+          <LinearGradient colors={['#4CAF50', '#2196F3']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.headerBox}>
+            <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+              <Ionicons name="arrow-back" size={24} color="#fff" />
+            </TouchableOpacity>
+            <View style={styles.headerTextContainer}>
+              <Text style={styles.headerTitle}>QuickCare</Text>
+              <Text style={styles.headerSubtitle}>Book Your Health Service</Text>
+            </View>
+          </LinearGradient>
+
+          {/* Buttons Row */}
+          <View style={styles.buttonRow}>
+            <TouchableOpacity onPress={handleBookNewService} style={styles.actionButton} activeOpacity={0.8}>
+              <LinearGradient colors={['#007BFF', '#2196F3']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.bookButton}>
+                <Ionicons name="add" size={20} color="#fff" />
+                <Text style={styles.bookButtonText}>Book New Service</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+
+            <TouchableOpacity onPress={handleViewAllHistory} style={styles.actionButton} activeOpacity={0.8}>
+              <View style={styles.historyButton}>
+                <MaterialCommunityIcons name="history" size={20} color="#333" />
+                <Text style={styles.historyButtonText}>View All History</Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+
+          {/* Active Bookings */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Active Bookings</Text>
+            {activeBookings.map((booking, idx) => <BookingCard key={idx} {...booking} />)}
+          </View>
+
+          {/* Recent History */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Recent History</Text>
+            {recentHistory.map((booking, idx) => <BookingCard key={idx} {...booking} />)}
+          </View>
+
+        </View>
+
+        <View style={{ height: 50 }} />
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
-  },
-  titleContainer: {
+  fullScreen: { flex: 1, backgroundColor: '#F7F9FC' },
+  scrollContainer: { flexGrow: 1 },
+  centeredContainer: { flex: 1, justifyContent: 'center', padding: 20 },
+
+  headerBox: {
+    width: '110%',
+    alignSelf: 'center',
+    borderRadius: 15,
+    paddingVertical: 20,
+    paddingHorizontal: 30,
+    alignItems: 'center',
+    marginBottom: 20,
     flexDirection: 'row',
-    gap: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
+  backButton: { position: 'absolute', left: 20, padding: 10, zIndex: 1 },
+  headerTextContainer: { flex: 1, alignItems: 'center' },
+  headerTitle: { fontSize: 28, fontWeight: 'bold', color: '#fff', marginBottom: 5 },
+  headerSubtitle: { fontSize: 16, color: '#fff' },
+
+  buttonRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 30 },
+  actionButton: { width: '48%', height: 60 },
+  bookButton: { flex: 1, borderRadius: 10, justifyContent: 'center', alignItems: 'center', flexDirection: 'row', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 3, elevation: 4 },
+  bookButtonText: { color: '#fff', fontSize: 14, fontWeight: 'bold', marginLeft: 5 },
+  historyButton: { flex: 1, borderRadius: 10, justifyContent: 'center', alignItems: 'center', flexDirection: 'row', backgroundColor: '#EAEAEA', borderWidth: 1, borderColor: '#ddd' },
+  historyButtonText: { color: '#333', fontSize: 14, fontWeight: 'bold', marginLeft: 5 },
+
+  section: { marginBottom: 20 },
+  sectionTitle: { fontSize: 18, fontWeight: 'bold', color: '#333', marginBottom: 10 },
 });
